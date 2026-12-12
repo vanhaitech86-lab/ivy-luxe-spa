@@ -19,7 +19,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // State Management
   const state = {
-    language: localStorage.getItem('ivy_lang') || 'en', // Mặc định Tiếng Anh; hỗ trợ vi, en, zh, ja, ko, ru, fr
+    language: (function () {
+      try {
+        var p = location.pathname || '';
+        if (/^\/vi(\/|$)/.test(p)) {
+          localStorage.setItem('ivy_lang', 'vi');
+          localStorage.setItem('ivy_lang_default_en_v1', '1');
+          return 'vi';
+        }
+        if (!localStorage.getItem('ivy_lang_default_en_v1')) {
+          localStorage.setItem('ivy_lang', 'en');
+          localStorage.setItem('ivy_lang_default_en_v1', '1');
+        }
+        return localStorage.getItem('ivy_lang') || 'en';
+      } catch (e) {
+        return 'en';
+      }
+    })(), // Mặc định Tiếng Anh (tôn trọng /vi/ và lựa chọn của khách); hỗ trợ vi, en, zh, ja, ko, ru, fr
     currency: 'vnd',     // vnd or usd (exchange rate: ~25,000 VND = 1 USD)
     rateVNDtoUSD: 25000,
     activeMenuTab: 'combos',
@@ -67,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   const translations = {
   "vi": {
-    "doc_title": "IVY LUXE SPA - Massage Body & Wellness | Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI",
+    "doc_title": "Massage Body, Foot Massage & Nail Phố Cổ Hà Nội | IVY Luxe Spa",
     "top_address": "<i class=\"fa fa-map-marker\"></i> <strong>Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI</strong>",
     "top_hours": "<i class=\"fa fa-clock-o\"></i> Mở cửa hàng ngày: 09:00 Sáng - 11:00 Tối",
     "top_promo_ticker": "<i class=\"fa fa-tag\"></i> <strong>Ưu đãi đặt lịch trong khoảng thời gian từ 10h tới 15h được giảm 10%</strong>",
@@ -119,11 +135,17 @@ document.addEventListener('DOMContentLoaded', () => {
     "aff_res_lbl_rev": "Tổng Doanh Thu Ước Tính",
     "aff_res_lbl_com": "Hoa Hồng Tích Lũy (10%)",
     "nav_home": "Trang Chủ",
-    "nav_menu": "Bảng Dịch Vụ",
-    "nav_promotions": "Combo Ưu Đãi",
+    "nav_about_clean": "Về Chúng Tôi",
+    "nav_menu": "Bảng Giá",
+    "nav_promotions": "Dịch Vụ & Combo",
+    "nav_gallery": "Hình Ảnh",
+    "nav_faq": "Hỏi Đáp",
     "nav_about": "Về Chúng Tôi <i class=\"fa fa-angle-down\"></i>",
     "nav_contact": "Liên Hệ",
-    "nav_book": "Đặt Lịch Trực Tuyến",
+    "nav_book": "Đặt Lịch Dịch Vụ",
+    "loc_badge_f1": "4 ảnh thực tế · Tầng 1",
+    "loc_badge_f2": "3 ảnh thực tế · Tầng 2",
+    "loc_badge_f3": "3 ảnh thực tế · Tầng 3",
     "hero_field_location": "Cơ Sở Spa",
     "hero_field_date": "Ngày Đến",
     "hero_field_time": "Giờ Hẹn",
@@ -132,28 +154,28 @@ document.addEventListener('DOMContentLoaded', () => {
     "hero_welcome": "CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI IVY LUXE SPA HÀ NỘI",
     "subhero_title": "MASSAGE & TRỊ LIỆU THÂN TÂM PHỐ CỔ HÀ NỘI",
     "subhero_desc": "Liệu trình chuyên sâu. Đôi bàn tay điêu luyện. Lòng hiếu khách thuần khiết Hà Nội.",
-    "subhero_addr_line": "Địa chỉ: <strong>SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI</strong> &nbsp;|&nbsp; Hotline: <strong style=\"color:#B22222;\">098 9713660</strong>",
+    "subhero_addr_line": "Địa chỉ: <strong>SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI</strong> &nbsp;|&nbsp; Hotline: <strong style=\"color:#B22222;white-space:nowrap;\">098 9713660</strong>",
     "loc_title": "KHÔNG GIAN NGHỈ DƯỠNG TẠI 48 HÀ TRUNG",
     "loc_subtitle": "Không gian spa trị liệu sang trọng & biệt lập tại SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI",
-    "loc_card1_title": "Ivy Luxe Spa (Sảnh Chờ & Tiếp Đón)",
+    "loc_card1_title": "Ivy Luxe Spa (Sảnh Chờ & Tiếp Đón – Tầng 1)",
     "loc_card1_addr": "Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI",
     "loc_card1_b1": "Sức chứa tối đa: 25 khách cùng lúc",
-    "loc_card1_b2": "Không gian Indochine ấm cúng, sang trọng",
+    "loc_card1_b2": "Không gian đón tiếp, khu Foot Massage & Nail Studio tầng 1",
     "loc_card1_b3": "Mở cửa hàng ngày: 09:00 Sáng - 11:00 Tối",
     "loc_card1_b4": "Hotline / WhatsApp / Zalo: <strong>(+84) 98 971 3660</strong>",
-    "loc_card2_title": "Ivy Luxe Spa (Khu Phòng Trị Liệu VIP)",
+    "loc_card2_title": "Ivy Luxe Spa (Khu Phòng Trị Liệu VIP – Tầng 3)",
     "loc_card2_addr": "Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI",
-    "loc_card2_b1": "Phòng đơn, phòng đôi VIP riêng tư tuyệt đối",
+    "loc_card2_b1": "Phòng trị liệu Massage Body có rèm che riêng tư, ánh sáng ấm",
 
     "loc_card2_b3": "Mở cửa hàng ngày: 09:00 Sáng - 11:00 Tối",
     "loc_card2_b4": "Hotline / WhatsApp / Zalo: <strong>(+84) 98 971 3660</strong>",
-    "loc_card3_title": "Ivy Luxe Spa (Dưỡng Sinh & Foot Care)",
+    "loc_card3_title": "Ivy Luxe Spa (Khu Dưỡng Sinh – Tầng 2)",
     "loc_card3_addr": "Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI",
-    "loc_card3_b1": "Vòm nước ấm tuần hoàn thư giãn da đầu & cổ vai gáy",
-    "loc_card3_b2": "Ngâm chân thảo mộc hoa hồng & bấm huyệt chuyên sâu",
+    "loc_card3_b1": "Dãy giường gội đầu dưỡng sinh & vòm nước ấm tuần hoàn tầng 2",
+    "loc_card3_b2": "Khu gương đèn LED sấy tạo kiểu & chăm sóc da mặt riêng biệt",
     "loc_card3_b3": "Mở cửa hàng ngày: 09:00 Sáng - 11:00 Tối",
     "loc_card3_b4": "Hotline / WhatsApp / Zalo: <strong>(+84) 98 971 3660</strong>",
-    "loc_btn_discover": "KHÁM PHÁ THÊM",
+    "loc_btn_discover": "KHÁM PHÁ THÊM (XEM ẢNH)",
     "map_btn_reserve": "ĐẶT LỊCH HẸN TRẢI NGHIỆM",
     "map_badge_title": "IVY LUXE SPA - 48 HÀ TRUNG",
     "map_badge_desc": "Địa chỉ: SỐ 48 PHỐ HÀ TRUNG, PHƯỜNG HOÀN KIẾM, THÀNH PHỐ HÀ NỘI (Cách Hồ Hoàn Kiếm 500m)",
@@ -296,11 +318,50 @@ document.addEventListener('DOMContentLoaded', () => {
     "modal_perks_title": "<i class=\"fa fa-gift\"></i> ĐẶC QUYỀN MIỄN PHÍ DÀNH CHO BẠN:",
     "modal_perk_shower": "<i class=\"fa fa-shower\" style=\"color:#ECC876; width:18px;\"></i> <strong>Được tắm miễn phí</strong> trước hoặc sau liệu trình massage",
     "modal_perk_luggage": "<i class=\"fa fa-suitcase\" style=\"color:#ECC876; width:18px;\"></i> <strong>Được gửi hành lý miễn phí</strong> <em>(không nhận đồ giá trị cao)</em>",
-    "modal_perk_car": "<i class=\"fa fa-car\" style=\"color:#ECC876; width:18px;\"></i> <strong>Được đặt hộ xe ô tô sân bay giá rẻ</strong> (Nội Bài)"
+    "modal_perk_car": "<i class=\"fa fa-car\" style=\"color:#ECC876; width:18px;\"></i> <strong>Được đặt hộ xe ô tô sân bay giá rẻ</strong> (Nội Bài)",
+    "qbtn_book": "Đặt Lịch Ngay",
+    "qbtn_call": "Gọi 098 971 3660",
+    "proc_title": "QUY TRÌNH PHỤC VỤ TẠI IVY LUXE SPA",
+    "proc_sub": "5 bước chăm sóc chỉn chu, minh bạch và tận tâm dành cho mọi khách hàng tại 48 Hà Trung",
+    "proc1_t": "Đón Tiếp & Trà Ấm",
+    "proc1_d": "Mời trà thảo mộc chào đón, hỗ trợ gửi hành lý miễn phí và tư vấn chọn gói phù hợp.",
+    "proc2_t": "Chọn Lực & Tinh Dầu",
+    "proc2_d": "Xác nhận rõ thời lượng, tổng chi phí, mức lực massage và vùng cần chú trọng trước khi làm.",
+    "proc3_t": "Ngâm Chân Thảo Dược",
+    "proc3_d": "Khởi động thả lỏng cơ thể bằng bước ngâm chân thảo dược nước ấm tặng kèm theo gói combo.",
+    "proc4_t": "Trị Liệu Riêng Tư",
+    "proc4_d": "Kỹ thuật viên tay nghề cao thực hiện liệu trình trong không gian yên tĩnh, sạch sẽ có rèm che.",
+    "proc5_t": "Thư Giãn & Hỗ Trợ",
+    "proc5_d": "Nghỉ ngơi sau liệu trình, sử dụng phòng tắm miễn phí và hỗ trợ đặt xe sân bay giá ưu đãi.",
+    "reviews_summary_text": "Đánh giá thực tế từ khách du lịch & khách hàng tại Phố Cổ Hà Nội",
+    "reviews_gmaps_btn": "Xem đánh giá trên Google Maps",
+    "rev4_quote": "“Tôi chọn Massage Thái 90 phút và rất bất ngờ vì kỹ thuật kéo giãn vừa vặn, giảm hẳn đau vai gáy sau chuyến bay dài. Lễ tân còn hỗ trợ gọi xe đi sân bay Nội Bài giá rất hợp lý.”",
+    "rev4_name": "Lucas Moreau",
+    "rev4_meta": "Pháp ● Thai Massage 90'",
+    "rev5_quote": "“Hai vợ chồng mình đặt gói 2 giờ massage kết hợp chăm sóc da mặt. Phòng tầng 3 yên tĩnh, đèn vàng dịu mắt, kỹ thuật viên hỏi han lực massage rất tinh tế. Rất xứng đáng để ghé khi ở Phố Cổ.”",
+    "rev5_name": "Sarah Henderson",
+    "rev5_meta": "Anh ● Cặp đôi · Gói 2 Giờ",
+    "rev6_quote": "“Đặt lịch online qua website rất nhanh, tới nơi được mời trà ấm và ngâm chân thảo dược ngay. Bảng giá công khai từng phút nên cả nhóm 5 người chúng mình rất hài lòng.”",
+    "rev6_name": "David Tran",
+    "rev6_meta": "Mỹ ● Nhóm bạn 5 người",
+    "faq_title": "CÂU HỎI THƯỜNG GẶP (FAQ)",
+    "faq_sub": "Giải đáp nhanh những thắc mắc phổ biến trước khi đến IVY LUXE SPA – 48 Hà Trung",
+    "faq1_q": "1. Địa chỉ và giờ mở cửa của IVY LUXE SPA ở đâu?",
+    "faq1_a": "IVY LUXE SPA nằm tại Số 48 phố Hà Trung, phường Hoàn Kiếm, Hà Nội (cách Hồ Hoàn Kiếm và Chợ Hàng Da chỉ vài phút đi bộ). Spa mở cửa tất cả các ngày trong tuần từ 09:00 đến 23:00.",
+    "faq2_q": "2. Tôi có cần đặt lịch trước không? Đặt online có ưu đãi gì?",
+    "faq2_a": "Bạn có thể ghé trực tiếp hoặc đặt lịch trước để spa giữ phòng VIP, phòng đôi hoặc sắp xếp kỹ thuật viên cho nhóm đông. Khi đặt lịch trực tuyến và thanh toán trước qua mã QR, bạn được giảm ngay 10% trên tổng hóa đơn.",
+    "faq3_q": "3. Spa có cho tắm tráng và gửi hành lý trước giờ ra sân bay không?",
+    "faq3_a": "Có. Mọi khách sử dụng dịch vụ tại IVY LUXE SPA đều được tắm nước nóng miễn phí (có sẵn khăn sạch, máy sấy, sữa tắm), gửi vali/hành lý miễn phí (không nhận đồ giá trị cao) và được hỗ trợ đặt xe ô tô riêng ra sân bay Nội Bài với giá ưu đãi.",
+    "faq4_q": "4. Giá niêm yết trên website đã minh bạch chưa? Thanh toán bằng cách nào?",
+    "faq4_a": "Toàn bộ giá trên bảng dịch vụ đều niêm yết rõ ràng bằng VNĐ và quy đổi tham khảo sang USD. Spa nhận thanh toán bằng tiền mặt, chuyển khoản ngân hàng (VietQR) và thẻ Visa/Mastercard.",
+    "faq5_q": "5. Dịch vụ làm móng (Nails) có bảo hành không?",
+    "faq5_a": "Có. Dịch vụ làm móng tại IVY LUXE SPA được bảo hành miễn phí 7 ngày theo chính sách của spa. Nhân viên luôn trao đổi mẫu, tình trạng móng và tổng chi phí trước khi thực hiện.",
+    "faq6_q": "6. Tôi có thể yêu cầu điều chỉnh lực massage hoặc chọn kỹ thuật viên nữ không?",
+    "faq6_a": "Hoàn toàn được. Trước và trong suốt liệu trình, bạn chỉ cần trao đổi mức lực mong muốn (nhẹ, vừa, mạnh) và vùng cần tập trung hoặc cần tránh để kỹ thuật viên điều chỉnh cho thoải mái nhất."
 
   },
   "en": {
-    "doc_title": "IVY LUXE SPA - Body Massage & Wellness | 48 Ha Trung, Hoan Kiem, Hanoi",
+    "doc_title": "Massage & Foot Massage in Hanoi Old Quarter | IVY Luxe Spa",
     "top_address": "<i class=\"fa fa-map-marker\"></i> <strong>48 Ha Trung, Hoan Kiem, Hanoi</strong>",
     "top_hours": "<i class=\"fa fa-clock-o\"></i> Open Daily: 09:00 AM - 11:00 PM",
     "top_promo_ticker": "<i class=\"fa fa-tag\"></i> <strong>Happy Hours Offer: 10% Off for Bookings between 10:00 - 15:00</strong>",
@@ -352,11 +413,17 @@ document.addEventListener('DOMContentLoaded', () => {
     "aff_res_lbl_rev": "Estimated Revenue",
     "aff_res_lbl_com": "Earned Commission (10%)",
     "nav_home": "Home",
-    "nav_menu": "Spa Menu",
-    "nav_promotions": "Promotions",
+    "nav_about_clean": "About Us",
+    "nav_menu": "Price List",
+    "nav_promotions": "Services & Combos",
+    "nav_gallery": "Photos",
+    "nav_faq": "FAQ",
     "nav_about": "About Us <i class=\"fa fa-angle-down\"></i>",
     "nav_contact": "Contact",
-    "nav_book": "Book Online",
+    "nav_book": "Book Appointment",
+    "loc_badge_f1": "4 real photos · Floor 1",
+    "loc_badge_f2": "3 real photos · Floor 2",
+    "loc_badge_f3": "3 real photos · Floor 3",
     "hero_field_location": "Location",
     "hero_field_date": "Date",
     "hero_field_time": "Time",
@@ -365,28 +432,28 @@ document.addEventListener('DOMContentLoaded', () => {
     "hero_welcome": "WELCOME TO IVY LUXE SPA HANOI",
     "subhero_title": "MASSAGE & SPA IN HANOI OLD QUARTER",
     "subhero_desc": "Professional treatments. Skilled hands. Genuine Hanoi hospitality.",
-    "subhero_addr_line": "Official Address: <strong>48 Ha Trung, Hoan Kiem, Hanoi</strong><br>Hotline: <strong style=\"color:#B22222;\">(+84) 98 9713660</strong>",
+    "subhero_addr_line": "Official Address: <strong>48 Ha Trung, Hoan Kiem, Hanoi</strong><br>Hotline: <strong style=\"color:#B22222;white-space:nowrap;\">(+84) 98 9713660</strong>",
     "loc_title": "OUR SANCTUARY AT 48 HA TRUNG",
     "loc_subtitle": "Exclusive luxury wellness sanctuary located at 48 Ha Trung, Hoan Kiem, Hanoi",
-    "loc_card1_title": "Ivy Luxe Spa (Lounge & Reception)",
+    "loc_card1_title": "Ivy Luxe Spa (Reception & Lounge – Floor 1)",
     "loc_card1_addr": "48 Ha Trung, Hoan Kiem, Hanoi",
     "loc_card1_b1": "Capacity: Up to 25 guests simultaneously",
-    "loc_card1_b2": "Warm, opulent Indochine interior",
+    "loc_card1_b2": "Welcome reception, Foot Massage lounge & Nail Studio on Floor 1",
     "loc_card1_b3": "Open daily: 09:00 AM - 11:00 PM",
     "loc_card1_b4": "Hotline / WhatsApp / Kakao: <strong>(+84) 98 971 3660</strong>",
-    "loc_card2_title": "Ivy Luxe Spa (VIP Treatment Suites)",
+    "loc_card2_title": "Ivy Luxe Spa (VIP Treatment Suites – Floor 3)",
     "loc_card2_addr": "48 Ha Trung, Hoan Kiem, Hanoi",
-    "loc_card2_b1": "Private single & couple VIP suites",
+    "loc_card2_b1": "Private curtained body massage suites with warm ambient lighting",
 
     "loc_card2_b3": "Open daily: 09:00 AM - 11:00 PM",
     "loc_card2_b4": "Hotline / WhatsApp / Kakao: <strong>(+84) 98 971 3660</strong>",
-    "loc_card3_title": "Ivy Luxe Spa (Head Spa & Foot Care)",
+    "loc_card3_title": "Ivy Luxe Spa (Head Spa Sanctuary – Floor 2)",
     "loc_card3_addr": "48 Ha Trung, Hoan Kiem, Hanoi",
-    "loc_card3_b1": "Circulating warm water arch for scalp & neck relief",
-    "loc_card3_b2": "Rose herbal foot soak & deep reflexology",
+    "loc_card3_b1": "Nourishing head spa beds with warm water circulation on Floor 2",
+    "loc_card3_b2": "LED mirror hair-drying area & dedicated facial care space",
     "loc_card3_b3": "Open daily: 09:00 AM - 11:00 PM",
     "loc_card3_b4": "Hotline / WhatsApp / Kakao: <strong>(+84) 98 971 3660</strong>",
-    "loc_btn_discover": "DISCOVER MORE",
+    "loc_btn_discover": "VIEW FLOOR PHOTOS",
     "map_btn_reserve": "MAKE A RESERVATION",
     "map_badge_title": "IVY LUXE SPA - 48 HA TRUNG",
     "map_badge_desc": "48 Ha Trung, Hoan Kiem, Hanoi (500m from Hoan Kiem Lake)",
@@ -461,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
     "footer_hq_title": "IVY LUXE SPA (Flagship Sanctuary)",
     "footer_addr_line": "Address: 48 Ha Trung, Hoan Kiem, Hanoi <a href=\"https://maps.google.com/?q=48+Ha+Trung+Hoan+Kiem+Hanoi\" target=\"_blank\" rel=\"noopener\">(View map)</a>",
     "footer_hotline_prefix": "Hotline 24/7 / Zalo / WhatsApp:",
-    "footer_location_desc": "Central location in Hanoi Old Quarter, just minutes on foot from Hoan Kiem Lake and Hang Da Market.",
+    "footer_location_desc": "Central location in Hanoi Old Quarter, just minutes on foot from Hoan Kiem Lake and Hang Da Market. Massage Hanoi Old Quarter, foot massage near Hoan Kiem Lake and nail salon Hanoi Old Quarter.",
     "footer_about_title": "ABOUT IVY LUXE SPA",
     "footer_about_desc": "Ivy Luxe Spa - Premier massage & wellness sanctuary in Hanoi Old Quarter. Elegant Indochine architecture, expert master therapists, and pure botanical rituals.",
     "footer_quicklinks_title": "QUICK LINKS",
@@ -529,7 +596,46 @@ document.addEventListener('DOMContentLoaded', () => {
     "modal_perks_title": "<i class=\"fa fa-gift\"></i> COMPLIMENTARY PRIVILEGES FOR YOU:",
     "modal_perk_shower": "<i class=\"fa fa-shower\" style=\"color:#ECC876; width:18px;\"></i> <strong>Free hot shower</strong> before or after your massage therapy",
     "modal_perk_luggage": "<i class=\"fa fa-suitcase\" style=\"color:#ECC876; width:18px;\"></i> <strong>Free luggage storage</strong> <em>(no high-value items)</em>",
-    "modal_perk_car": "<i class=\"fa fa-car\" style=\"color:#ECC876; width:18px;\"></i> <strong>Budget airport car booking assistance</strong> (Noi Bai)"
+    "modal_perk_car": "<i class=\"fa fa-car\" style=\"color:#ECC876; width:18px;\"></i> <strong>Budget airport car booking assistance</strong> (Noi Bai)",
+    "qbtn_book": "Book Now",
+    "qbtn_call": "Call (+84) 98 971 3660",
+    "proc_title": "OUR 5-STEP SPA EXPERIENCE",
+    "proc_sub": "Thoughtful, transparent and relaxing care from welcome tea to departure at 48 Ha Trung",
+    "proc1_t": "Warm Welcome & Tea",
+    "proc1_d": "Enjoy complimentary herbal tea, free luggage storage and friendly consultation on treatments.",
+    "proc2_t": "Pressure & Oil Choice",
+    "proc2_d": "Confirm duration, transparent total pricing, preferred massage pressure and focus areas upfront.",
+    "proc3_t": "Herbal Foot Soak",
+    "proc3_d": "Ease into relaxation with a warm herbal foot soak included with our signature combo packages.",
+    "proc4_t": "Private Therapy Suite",
+    "proc4_d": "Skilled therapists deliver your treatment in a calm, clean room with privacy curtains.",
+    "proc5_t": "Refresh & Departure",
+    "proc5_d": "Relax afterwards, use our free hot shower and let us arrange a budget private airport transfer.",
+    "reviews_summary_text": "Verified feedback from travelers & local guests in Hanoi Old Quarter",
+    "reviews_gmaps_btn": "Read Reviews on Google Maps",
+    "rev4_quote": "“I chose the 90-minute Thai Massage and was impressed by the controlled stretching — my neck and shoulder tension after a long flight vanished. Reception also booked an affordable private car to Noi Bai Airport.”",
+    "rev4_name": "Lucas Moreau",
+    "rev4_meta": "France ● Thai Massage 90'",
+    "rev5_quote": "“My partner and I booked the 2-Hour Body Massage & Facial Package. The 3rd-floor room was calm with warm lighting, and the therapists checked our comfort throughout. A genuine gem in the Old Quarter.”",
+    "rev5_name": "Sarah Henderson",
+    "rev5_meta": "United Kingdom ● Couple · 2-Hour Package",
+    "rev6_quote": "“Online booking was effortless. We arrived to warm tea and a herbal foot soak right away. Transparent pricing per minute meant our group of 5 had a completely stress-free experience.”",
+    "rev6_name": "David Tran",
+    "rev6_meta": "USA ● Group of 5",
+    "faq_title": "FREQUENTLY ASKED QUESTIONS (FAQ)",
+    "faq_sub": "Quick answers before your visit to IVY LUXE SPA at 48 Ha Trung, Hanoi Old Quarter",
+    "faq1_q": "1. Where is IVY LUXE SPA located and what are your opening hours?",
+    "faq1_a": "We are at 48 Ha Trung Street, Hoan Kiem, Hanoi — just a few minutes on foot from Hoan Kiem Lake and Hang Da Market. We are open daily from 09:00 AM to 11:00 PM.",
+    "faq2_q": "2. Do I need an appointment in advance? Is there an online booking discount?",
+    "faq2_a": "Walk-ins are welcome, though booking ahead secures VIP rooms, couple suites or group slots. Online bookings prepaid via VietQR receive an instant 10% discount.",
+    "faq3_q": "3. Can I take a shower and store my luggage before my flight?",
+    "faq3_a": "Yes! All spa guests enjoy a complimentary hot shower (fresh towels, hairdryer and herbal bath gel provided), free luggage storage (excluding high-value items) and affordable private airport car booking to Noi Bai.",
+    "faq4_q": "4. Are prices transparent and what payment methods do you accept?",
+    "faq4_a": "All treatment prices are clearly listed in VND (with USD reference). We accept cash, VietQR bank transfer, and Visa/Mastercard.",
+    "faq5_q": "5. Do Nail Services include a warranty?",
+    "faq5_a": "Yes, our nail services include a complimentary 7-day warranty under spa policy. Our staff always discuss your design, nail condition and total cost before starting.",
+    "faq6_q": "6. Can I request specific massage pressure or focus areas?",
+    "faq6_a": "Absolutely. Before and during your session, let your therapist know your preferred pressure (light, medium or firm) and any areas to focus on or avoid."
 
   },
   "zh": {
@@ -1501,17 +1607,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // RENDER SPA MENU ITEMS (100% PURE IN ACTIVE LANGUAGE)
+  // RENDER SPA MENU AS VERTICAL ACCORDION (BẢNG DỊCH VỤ XỔ DỌC)
   // =========================================================================
   function renderSpaMenu() {
+    const acc = document.getElementById('menu-accordion');
     const grid = document.getElementById('menu-items-grid');
-    if (!grid) return;
-
-    const items = spaMenuData[state.activeMenuTab] || spaMenuData.combos;
     const lang = state.language;
     const t = translations[lang] || translations.vi;
+    const isVi = lang === 'vi';
 
-    grid.innerHTML = items.map(item => {
+    const stripIcon = (html) => String(html || '').replace(/<i[^>]*><\/i>\s*/g, '').trim();
+
+    const categories = [
+      { key: 'general', num: 1, icon: 'fa-list-alt', label: isVi ? 'Bảng giá chung (Menu gốc & Tổng hợp)' : (lang === 'zh' ? '总价目表（官方价目牌）' : lang === 'ja' ? '総合料金表（公式メニュー）' : lang === 'ko' ? '전체 가격표 (공식 메뉴보드)' : lang === 'ru' ? 'Общий прайс-лист' : lang === 'fr' ? 'Tarifs généraux (Menu officiel)' : 'General Price List (Official Menu Boards)') },
+      { key: 'combos', num: 2, icon: 'fa-fire', label: stripIcon(t.tab_combos) || (isVi ? 'Combo Hot — IVY Special Combos' : 'IVY Special Combos (Hot)') },
+      { key: 'packages', num: 3, icon: 'fa-diamond', label: stripIcon(t.tab_packages) || (isVi ? 'Gói Hoàng Gia & Dưỡng Sinh, Da Mặt' : 'Royal Packages, Head Spa & Facial') },
+      { key: 'massage', num: 4, icon: 'fa-heart', label: stripIcon(t.tab_massage) || (isVi ? 'Massage Body Toàn Thân' : 'Body Massage') },
+      { key: 'foot', num: 5, icon: 'fa-paw', label: stripIcon(t.tab_foot) || (isVi ? 'Foot Massage (Trị Liệu Chân)' : 'Foot Massage & Reflexology') },
+      { key: 'nails', num: 6, icon: 'fa-star', label: stripIcon(t.tab_nails) || (isVi ? 'Chăm Sóc & Làm Đẹp Móng (Nails)' : 'Nail Services') },
+      { key: 'waxing', num: 7, icon: 'fa-leaf', label: stripIcon(t.tab_waxing) || (isVi ? 'Dịch Vụ Waxing (Triệt Lông)' : 'Waxing Services') },
+      { key: 'eyelash', num: 8, icon: 'fa-eye', label: stripIcon(t.tab_eyelash) || (isVi ? 'Nối Mi & Tạo Hình Chân Mày' : 'Eyelashes & Eyebrows') }
+    ];
+
+    const renderItemCards = (items) => (items || []).map(item => {
       const name = item['name_' + lang] || item.name_en || item.name_vi;
       const desc = item['desc_' + lang] || item.desc_en || item.desc_vi;
       const duration = item['duration_' + lang] || item.duration_en || item.duration_vi;
@@ -1530,26 +1648,166 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <p class="menu-item-desc">${desc}</p>
             <div class="menu-item-actions">
-              <button class="btn-book-service-now js-quick-book" data-service="${encodeURIComponent(name)}" data-price="${formatPrice(item.price_vnd, item.price_vnd_max)}">
+              <button type="button" class="btn-book-service-now js-quick-book" data-service="${encodeURIComponent(name)}" data-price="${formatPrice(item.price_vnd, item.price_vnd_max)}">
                 <i class="fa fa-calendar-check-o"></i> ${t.book_now_caps}
               </button>
-              <span class="btn-service-details js-view-details" data-service-id="${item.id}">
-                ${t.btn_ritual_details}
-              </span>
+              <button type="button" class="btn-service-details js-view-details" data-service-id="${item.id}">
+                <i class="fa fa-info-circle"></i> ${t.btn_ritual_details}
+              </button>
             </div>
           </div>
         </div>
       `;
     }).join('');
 
-    // Attach click listeners to book buttons
+    const renderGeneralPanel = () => {
+      const summaryRows = categories.slice(1).map((cat) => {
+        const list = spaMenuData[cat.key] || [];
+        if (!list.length) return '';
+        const mins = list.map((x) => Number(x.price_vnd || 0)).filter(Boolean);
+        const maxs = list.map((x) => Number(x.price_vnd_max || x.price_vnd || 0)).filter(Boolean);
+        const minP = mins.length ? Math.min(...mins) : 0;
+        const maxP = maxs.length ? Math.max(...maxs) : minP;
+        const rangeStr = minP ? `${formatPrice(minP)} – ${formatPrice(maxP)}` : '';
+        return `
+          <button type="button" class="menu-general-row js-acc-jump" data-jump="${cat.key}">
+            <span class="menu-general-row-name"><i class="fa ${cat.icon}"></i> ${cat.num}. ${cat.label}</span>
+            <span class="menu-general-row-meta">${rangeStr} <i class="fa fa-angle-right"></i></span>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="menu-general-panel">
+          <div class="menu-general-summary">
+            <div class="menu-general-subhead">${isVi ? 'Tóm tắt khung giá các nhóm dịch vụ (chạm để mở chi tiết)' : 'Price overview by category (tap any row to expand)'}</div>
+            <div class="menu-general-list">${summaryRows}</div>
+          </div>
+          <div class="menu-general-boards">
+            <button type="button" class="menu-general-board-card js-open-menu-board-inline">
+              <img src="assets/images/menu_board_wellness.jpg?v=2" alt="IVY Luxe Spa Wellness Menu Board in Hanoi Old Quarter" loading="lazy">
+              <span><i class="fa fa-search-plus"></i> ${isVi ? 'Bảng giá Massage & Wellness gốc' : 'Official Wellness Menu Board'}</span>
+            </button>
+            <button type="button" class="menu-general-board-card js-open-menu-board-inline">
+              <img src="assets/images/menu_board_ivy.jpg" alt="IVY Luxe Spa Official Nail & Spa Price List" loading="lazy">
+              <span><i class="fa fa-search-plus"></i> ${isVi ? 'Bảng giá Spa & Nails niêm yết' : 'Official Spa & Nails Menu Board'}</span>
+            </button>
+          </div>
+        </div>`;
+    };
+
+    if (acc) {
+      const heading = isVi ? 'BẢNG DỊCH VỤ' : (lang === 'zh' ? '服务价目表' : lang === 'ja' ? 'サービスメニュー' : lang === 'ko' ? '서비스 메뉴' : lang === 'ru' ? 'МЕНЮ УСЛУГ' : lang === 'fr' ? 'CARTE DES SOINS' : 'SERVICE MENU');
+      const hint = isVi ? 'Chạm vào từng mục bên dưới để mở các gói chi tiết & bảng giá' : 'Tap any category below to expand treatments & prices';
+      const countUnit = isVi ? 'gói' : (lang === 'zh' ? '项' : lang === 'ja' ? 'メニュー' : lang === 'ko' ? '항목' : 'items');
+
+      acc.innerHTML = `
+        <div class="menu-acc-title-bar">
+          <h3 class="menu-acc-heading">${heading}</h3>
+          <p class="menu-acc-hint">${hint}</p>
+        </div>
+        <div class="menu-acc-list">
+          ${categories.map((cat) => {
+            const isOpen = state.activeMenuTab === cat.key;
+            const list = cat.key === 'general' ? [] : (spaMenuData[cat.key] || []);
+            const countText = cat.key === 'general'
+              ? (isVi ? 'Tổng hợp' : 'Overview')
+              : `${list.length} ${countUnit}`;
+            const bodyHtml = isOpen
+              ? (cat.key === 'general'
+                  ? renderGeneralPanel()
+                  : `<div class="menu-items-grid">${renderItemCards(list)}</div>`)
+              : '';
+            return `
+              <div class="menu-acc-item${isOpen ? ' is-open' : ''}" data-acc-key="${cat.key}">
+                <button type="button" class="menu-acc-trigger" data-tab="${cat.key}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                  <span class="menu-acc-left">
+                    <span class="menu-acc-num">${cat.num}</span>
+                    <i class="fa ${cat.icon} menu-acc-icon"></i>
+                    <span class="menu-acc-label">${cat.label}</span>
+                  </span>
+                  <span class="menu-acc-right">
+                    <span class="menu-acc-count">${countText}</span>
+                    <i class="fa fa-chevron-down menu-acc-chevron"></i>
+                  </span>
+                </button>
+                <div class="menu-acc-body"${isOpen ? '' : ' hidden'}>
+                  ${bodyHtml}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      // Toggle accordion rows
+      acc.querySelectorAll('.menu-acc-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          const wasOpen = state.activeMenuTab === tab;
+          state.activeMenuTab = wasOpen ? null : tab;
+          renderSpaMenu();
+          if (!wasOpen) {
+            const opened = acc.querySelector(`.menu-acc-item[data-acc-key="${tab}"]`);
+            if (opened) {
+              const rect = opened.getBoundingClientRect();
+              if (rect.top < 76 || rect.top > window.innerHeight * 0.65) {
+                window.scrollTo({ top: window.scrollY + rect.top - 84, behavior: 'smooth' });
+              }
+            }
+          }
+        });
+      });
+
+      // Jump from General Price List summary to specific category
+      acc.querySelectorAll('.js-acc-jump').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetKey = btn.getAttribute('data-jump');
+          if (!targetKey) return;
+          state.activeMenuTab = targetKey;
+          renderSpaMenu();
+          const opened = acc.querySelector(`.menu-acc-item[data-acc-key="${targetKey}"]`);
+          if (opened) {
+            const rect = opened.getBoundingClientRect();
+            window.scrollTo({ top: window.scrollY + rect.top - 84, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Open Menu Board modal from inline General Price List cards
+      acc.querySelectorAll('.js-open-menu-board-inline').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const modal = document.getElementById('menu-board-modal');
+          if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+          }
+        });
+      });
+
+      // Bind book & details buttons inside expanded accordion
+      acc.querySelectorAll('.js-quick-book').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const serviceName = decodeURIComponent(e.currentTarget.getAttribute('data-service'));
+          openBookingModalWithService(serviceName);
+        });
+      });
+      acc.querySelectorAll('.js-view-details').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-service-id');
+          showServiceDetailsModal(id);
+        });
+      });
+      return;
+    }
+
+    // Fallback if legacy #menu-items-grid is used
+    if (!grid) return;
+    const items = spaMenuData[state.activeMenuTab] || spaMenuData.combos;
+    grid.innerHTML = renderItemCards(items);
     grid.querySelectorAll('.js-quick-book').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const serviceName = decodeURIComponent(e.currentTarget.getAttribute('data-service'));
         openBookingModalWithService(serviceName);
       });
     });
-
     grid.querySelectorAll('.js-view-details').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const id = e.currentTarget.getAttribute('data-service-id');
@@ -1567,8 +1825,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!found) return;
     const lang = state.language;
     const name = found['name_' + lang] || found.name_en || found.name_vi;
+    if (typeof window.ivyOpenComboDetails === 'function' && window.ivyOpenComboDetails(id, lang, () => openBookingModalWithService(name), found)) {
+      return;
+    }
     openBookingModalWithService(name);
   }
+  window.ivyShowServiceDetails = showServiceDetailsModal;
+  window.ivyOpenBookingForService = (svc) => openBookingModalWithService(svc);
 
   // =========================================================================
   // UPDATE PAGE LANGUAGE (COMPREHENSIVE TRANSLATOR)
@@ -1586,24 +1849,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update all text nodes with data-i18n
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (t[key]) {
-        el.textContent = t[key];
+      const val = t[key] || (lang !== 'vi' && translations.en ? translations.en[key] : '');
+      if (val) {
+        el.textContent = val;
       }
     });
 
     // Update all HTML nodes with data-i18n-html
     document.querySelectorAll('[data-i18n-html]').forEach(el => {
       const key = el.getAttribute('data-i18n-html');
-      if (t[key]) {
-        el.innerHTML = t[key];
+      const val = t[key] || (lang !== 'vi' && translations.en ? translations.en[key] : '');
+      if (val) {
+        el.innerHTML = val;
       }
     });
 
     // Update all placeholders
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
       const key = el.getAttribute('data-i18n-placeholder');
-      if (t[key]) {
-        el.placeholder = t[key];
+      const val = t[key] || (lang !== 'vi' && translations.en ? translations.en[key] : '');
+      if (val) {
+        el.placeholder = val;
       }
     });
 
@@ -4744,7 +5010,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <article class="live-promo-card">
           <div class="live-promo-img">
-            <img src="${esc(p.image)}" alt="${esc(pick(p, 'title'))}" loading="lazy">
+            <img src="${esc(p.image)}" alt="${esc(pick(p, 'title') || 'IVY Luxe Spa Promotion in Hanoi Old Quarter')}" loading="lazy">
             ${p.badge ? `<span class="live-promo-badge">${esc(p.badge)}</span>` : ''}
           </div>
           <div class="live-promo-body">
