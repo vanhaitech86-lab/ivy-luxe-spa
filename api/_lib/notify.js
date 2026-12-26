@@ -60,4 +60,30 @@ function accountText(user, how) {
     + line('Cách đăng ký', how) + (user.ref ? line('Qua đối tác', 'IVY-' + user.ref) : '');
 }
 
-module.exports = { TOKEN, webhookSecret, tg, listChats, notify, leadText, paidText, accountText, money, line };
+const ZALO_GROUP_URL = 'https://zalo.me/g/3tx6jbssfc4jux5dbnf7';
+const ZALO_WEBHOOK = () => process.env.ZALO_WEBHOOK_URL || '';
+
+/** Gửi tin báo đặt lịch qua Zalo Webhook (nếu đã cấu hình ZALO_WEBHOOK_URL). Không dùng Telegram cho booking online. */
+async function notifyZalo(text, payload = {}) {
+  try {
+    const url = ZALO_WEBHOOK();
+    if (!url) return false;
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel: 'zalo_group',
+        groupUrl: ZALO_GROUP_URL,
+        text: String(text).slice(0, 3900),
+        ...payload,
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    return true;
+  } catch (e) {
+    console.error('[notifyZalo]', e);
+    return false;
+  }
+}
+
+module.exports = { TOKEN, webhookSecret, tg, listChats, notify, notifyZalo, ZALO_GROUP_URL, leadText, paidText, accountText, money, line };

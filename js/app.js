@@ -3315,7 +3315,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? T('Hoá đơn và lời chúc mừng đã được gửi tới', 'Your bill has been emailed to') + ' <strong>' + authEscape(data.email) + '</strong>'
           : T('Hoá đơn sẽ được gửi tới', 'Your bill will be sent to') + ' <strong>' + authEscape(data.email) + '</strong> ' + T('(nếu chưa thấy, xem thêm mục Thư rác/Quảng cáo)', '(check Spam/Promotions if you do not see it)')}</p>` : ''}
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-          <a href="${zaloGroupUrl}" id="btn-booking-send-zalo" target="_blank" rel="noopener" class="nav-cta-btn" style="background:#0068FF;color:#FFF;border:none;"><i class="fa fa-comments"></i> ${T('Gửi thông tin đặt lịch qua Zalo', 'Send Booking via Zalo')}</a>
+          <a href="${zaloGroupUrl}" id="btn-booking-send-zalo" target="_blank" rel="noopener" class="nav-cta-btn" style="background:#0068FF;color:#FFF;border:none;font-weight:700;"><i class="fa fa-comments"></i> ${T('Gửi đơn vào Nhóm Zalo Đặt Lịch', 'Send Booking to Zalo Group')}</a>
           <a href="${waUrl}" target="_blank" rel="noopener" class="nav-cta-btn" style="background:#25D366;color:#FFF;border:none;"><i class="fa fa-whatsapp"></i> WhatsApp</a>
           <a href="tel:0989713660" class="nav-cta-btn" style="background:linear-gradient(135deg,#ECC876,#D4AF37,#A4791E);color:#051A12;"><i class="fa fa-phone"></i> ${T('Gọi', 'Call')} 098 971 3660</a>
         </div>
@@ -3327,14 +3327,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const zaloSendBtn = document.getElementById('btn-booking-send-zalo');
     const zaloHint = document.getElementById('zalo-copy-hint');
+    const copyBookingToClipboard = (silent = false) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(zaloMessage).then(() => {
+          if (zaloHint) {
+            zaloHint.innerHTML = `<i class="fa fa-check-circle" style="color:#0068FF;"></i> ${T('Đã sao chép sẵn thông tin đặt lịch! Anh/Chị chỉ cần bấm nút Zalo và dán (Paste) vào Nhóm Zalo Đặt Lịch.', 'Booking details copied! Click Zalo and paste into our Zalo Booking Group.')}`;
+          }
+        }).catch(() => {
+          if (!silent && zaloHint) zaloHint.textContent = T('Vui lòng mở Nhóm Zalo và gửi mã đơn: ', 'Please open the Zalo group and send code: ') + data.bookingCode;
+        });
+      }
+    };
+    copyBookingToClipboard(true);
     if (zaloSendBtn) {
-      zaloSendBtn.addEventListener('click', () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(zaloMessage).then(() => {
-            if (zaloHint) zaloHint.innerHTML = `<i class="fa fa-check-circle" style="color:#0068FF;"></i> ${T('Đã sao chép thông tin đặt lịch! Anh/Chị chỉ cần dán (Paste) vào nhóm Zalo.', 'Booking details copied! Just paste into the Zalo group.')}`;
-          }).catch(() => {});
-        }
-      });
+      zaloSendBtn.addEventListener('click', () => copyBookingToClipboard(false));
     }
   }
 
@@ -4945,7 +4951,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }).then(({ ok, data }) => {
         if (ok) {
           leadForm.reset();
-          setMsg('Cảm ơn bạn! IVYLUXE SPA & NAIL sẽ liên hệ trong ít phút. / Thank you! We will contact you shortly.', true);
+          if (msg) {
+            msg.innerHTML = 'Cảm ơn bạn! IVYLUXE SPA &amp; NAIL sẽ liên hệ trong ít phút. / Thank you! We will contact you shortly. '
+              + '<a href="https://zalo.me/g/3tx6jbssfc4jux5dbnf7" target="_blank" rel="noopener" style="color:#0068FF;font-weight:700;text-decoration:underline;">Nhắn ngay vào Nhóm Zalo Đặt Lịch</a>';
+            msg.className = 'lead-form-msg is-ok';
+          }
         } else {
           setMsg(data.error || 'Chưa gửi được, vui lòng thử lại.', false);
         }

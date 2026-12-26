@@ -19,8 +19,8 @@ module.exports = async (req, res) => {
       const { lead, booking, changed } = await C.setBookingStatus({ phone: b.phone, code: String(b.code || ''), status: 'claimed' });
       let mailed = false;
       if (changed) {
-        // Gửi hoá đơn "đã thanh toán" + lời chúc mừng cho khách và báo nhóm quản trị — làm song song cho nhanh
-        [mailed] = await Promise.all([M.sendBookingMail(lead, booking, 'claimed'), N.notify(N.paidText(lead, booking))]);
+        // Gửi hoá đơn "đã thanh toán" + lời chúc mừng cho khách và chuyển thông báo sang Zalo (không gửi Telegram)
+        [mailed] = await Promise.all([M.sendBookingMail(lead, booking, 'claimed'), N.notifyZalo(N.paidText(lead, booking), { event: 'booking_paid', lead, booking })]);
       }
       return H.send(res, 200, { ok: true, booking, mailed });
     }
@@ -42,9 +42,12 @@ module.exports = async (req, res) => {
       account: user ? (user.username ? user.name : user.email) : '', ip: H.clientIp(req), ua: req.headers['user-agent'] || '',
     }) : null;
     const lead = await C.addLead(b, { source, tier: source === 'booking' ? 'booked' : 'new', ref: partner ? partner.code : '', booking });
-    // Hoá đơn + lời chúc mừng gửi tới Gmail khách (đơn QR: kèm thông tin chuyển khoản) và báo nhóm quản trị
+    // Hoá đơn + lời chúc mừng gửi tới Gmail khách; đơn đặt lịch online chuyển sang Nhóm Zalo (không gửi về Telegram)
     const mailTo = booking ? { ...lead, email: normEmail(b.email) } : null;
-    const [mailed] = await Promise.all([booking ? M.sendBookingMail(mailTo, booking, 'created') : false, N.notify(N.leadText({ ...lead, email: mailTo ? mailTo.email : lead.email }, { source, booking }))]);
+    const notifyTask = source === 'booking'
+      ? N.notifyZalo(N.leadText({ ...lead, email: mailTo ? mailTo.email : lead.email }, { source, booking }), { event: 'booking_created', lead, booking })
+      : N.notifyZalo(N.leadText(lead, { source }), { event: 'lead_created', lead });
+    const [mailed] = await Promise.all([booking ? M.sendBookingMail(mailTo, booking, 'created') : false, notifyTask]);
     return H.send(res, 200, { ok: true, booking, mailed });
   } catch (e) {
     if (e.status) return H.send(res, e.status, { error: e.message });
