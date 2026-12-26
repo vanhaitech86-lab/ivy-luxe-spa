@@ -3231,7 +3231,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <i class="fa fa-check-circle"></i> ${T('TÔI ĐÃ CHUYỂN KHOẢN THÀNH CÔNG', 'I HAVE COMPLETED THE TRANSFER')}
         </button>
         <p style="font-size:0.78rem; color:#7E968C; margin-top:12px; line-height:1.5;">
-          <i class="fa fa-lock" style="color:#25D366;"></i> ${T('Chuyển khoản tới tài khoản Sacombank <strong>020113149011 (HKD IVY LUXE SPA)</strong>. IVY LUXE đối soát giao dịch và xác nhận với bạn qua điện thoại / Zalo.', 'Transfer to Sacombank account <strong>020113149011 (HKD IVY LUXE SPA)</strong>. IVY LUXE will verify the payment and confirm with you by phone / Zalo.')}
+          <i class="fa fa-lock" style="color:#25D366;"></i> ${T('Chuyển khoản tới tài khoản Sacombank <strong>020113149011 (HKD IVY LUXE SPA)</strong>. IVY LUXE đối soát giao dịch và xác nhận với bạn qua điện thoại / <a href="https://zalo.me/g/3tx6jbssfc4jux5dbnf7" target="_blank" rel="noopener" style="color:#0068FF;font-weight:700;">Nhóm Zalo Đặt Lịch</a>.', 'Transfer to Sacombank account <strong>020113149011 (HKD IVY LUXE SPA)</strong>. IVY LUXE will verify the payment and confirm with you by phone / <a href="https://zalo.me/g/3tx6jbssfc4jux5dbnf7" target="_blank" rel="noopener" style="color:#0068FF;font-weight:700;">Zalo Booking Group</a>.')}
         </p>
       </div>
     `;
@@ -3282,14 +3282,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderBookingSuccess(container, data) {
     if (!container) return;
     const cleanPhone = '84989713660';
+    const zaloGroupUrl = 'https://zalo.me/g/3tx6jbssfc4jux5dbnf7';
     const qr = data.payKind === 'qr';
     const message = `Hello IVY LUXE SPA, my booking:
 - Booking Code: ${data.bookingCode}
 - Name: ${data.name}
 - Phone: ${data.phone}
 - Service: ${data.service}
+- Guests: ${data.guests}
 - Date: ${data.date} at ${data.time}
 - ${qr ? 'Paid by QR: ' + vnd(data.payableAmount) + ' (10% off)' : 'Pay at the spa: ' + vnd(data.payableAmount)}`;
+    const zaloMessage = state.language === 'vi'
+      ? `Xin chào IVY LUXE SPA, thông tin đặt lịch của tôi:\n- Mã đơn: ${data.bookingCode}\n- Họ tên: ${data.name}\n- SĐT: ${data.phone}\n- Dịch vụ: ${data.service}\n- Số khách: ${data.guests}\n- Thời gian: ${data.date} lúc ${data.time}\n- ${qr ? 'Đã chuyển khoản QR: ' + vnd(data.payableAmount) + ' (đã giảm 10%)' : 'Thanh toán tại spa: ' + vnd(data.payableAmount)}`
+      : message;
     const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 
     container.innerHTML = `
@@ -3310,11 +3315,27 @@ document.addEventListener('DOMContentLoaded', () => {
           ? T('Hoá đơn và lời chúc mừng đã được gửi tới', 'Your bill has been emailed to') + ' <strong>' + authEscape(data.email) + '</strong>'
           : T('Hoá đơn sẽ được gửi tới', 'Your bill will be sent to') + ' <strong>' + authEscape(data.email) + '</strong> ' + T('(nếu chưa thấy, xem thêm mục Thư rác/Quảng cáo)', '(check Spam/Promotions if you do not see it)')}</p>` : ''}
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="${zaloGroupUrl}" id="btn-booking-send-zalo" target="_blank" rel="noopener" class="nav-cta-btn" style="background:#0068FF;color:#FFF;border:none;"><i class="fa fa-comments"></i> ${T('Gửi thông tin đặt lịch qua Zalo', 'Send Booking via Zalo')}</a>
           <a href="${waUrl}" target="_blank" rel="noopener" class="nav-cta-btn" style="background:#25D366;color:#FFF;border:none;"><i class="fa fa-whatsapp"></i> WhatsApp</a>
           <a href="tel:0989713660" class="nav-cta-btn" style="background:linear-gradient(135deg,#ECC876,#D4AF37,#A4791E);color:#051A12;"><i class="fa fa-phone"></i> ${T('Gọi', 'Call')} 098 971 3660</a>
         </div>
+        <p id="zalo-copy-hint" style="font-size:0.78rem;color:#5A6560;margin-top:10px;">
+          ${T('Bấm nút Zalo để tự động sao chép thông tin đặt lịch và mở Nhóm Zalo xác nhận nhanh.', 'Click Zalo to auto-copy your booking details and open our Zalo Booking Group.')}
+        </p>
       </div>
     `;
+
+    const zaloSendBtn = document.getElementById('btn-booking-send-zalo');
+    const zaloHint = document.getElementById('zalo-copy-hint');
+    if (zaloSendBtn) {
+      zaloSendBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(zaloMessage).then(() => {
+            if (zaloHint) zaloHint.innerHTML = `<i class="fa fa-check-circle" style="color:#0068FF;"></i> ${T('Đã sao chép thông tin đặt lịch! Anh/Chị chỉ cần dán (Paste) vào nhóm Zalo.', 'Booking details copied! Just paste into the Zalo group.')}`;
+          }).catch(() => {});
+        }
+      });
+    }
   }
 
 
